@@ -1,205 +1,186 @@
-
-
 # Invoice Intelligence Studio
 
-A modern web application for enterprise invoice processing using **Azure AI Document Intelligence**.
+An interactive web application for enterprise invoice processing using **Azure AI Document Intelligence**.
 
-The project allows users to enter their Azure **Endpoint** and **API Key** directly in the web UI, upload multiple invoice files, and extract key financial fields such as:
+This project lets a user:
 
-- Invoice Number
-- Vendor Name
-- Invoice Date
-- Tax Amount
-- Total Payable Amount
-
-The application is designed for financial operations teams, document processing workflows, and enterprise-level invoice validation.
-
-
-
-## Features
-
-- Azure Document Intelligence integration
-- User enters Azure Endpoint and API Key in the UI
-- Multi-file invoice upload
-- Supports PDF and image-based invoices
-- Extracts important invoice fields automatically
-- Confidence score and completeness metrics
-- Validation summary for each uploaded document
-- Attractive animated UI with responsive design
-- Enterprise-style dashboard for invoice review
-
-
+- enter an Azure Document Intelligence **Endpoint** and **API Key** in the browser
+- upload multiple invoice files at once
+- extract the most important invoice fields
+- review confidence, completeness, and processing efficiency
+- validate invoices in a polished, animated UI designed for financial operations
 
 ## Azure Service Used
 
-This project uses **Azure AI Document Intelligence** with the **prebuilt-invoice** model.
+The application integrates with the Azure Document Intelligence **prebuilt invoice** model.
 
-The application communicates with the Azure resource created in the Azure Portal by using:
+Azure extracts invoice structure and values from documents such as:
 
-- **Endpoint**
-- **API Key**
-- **prebuilt-invoice model**
+- PDF invoices
+- scanned images
+- digital invoice files
 
-### Extracted Fields
+The backend uses the `prebuilt-invoice` model and requests these fields:
 
-- `InvoiceId`
-- `VendorName`
-- `InvoiceDate`
-- `TotalTax`
-- `InvoiceTotal`
-
+- `InvoiceId` - invoice number
+- `VendorName` - vendor or supplier name
+- `InvoiceDate` - invoice issue date
+- `TotalTax` - tax amount
+- `InvoiceTotal` - total payable amount
 
 ## Azure Portal Setup
 
-To use this project, you must first create and configure the Document Intelligence resource in the Azure Portal.
+Follow these portal steps so the app matches your Azure resource correctly:
 
-### Steps
+1. Sign in to the **Azure portal**.
+2. Select **Create a resource**.
+3. Search for **Document Intelligence**.
+4. Select **Create**.
+5. Fill in:
+   - **Subscription**
+   - **Resource group**
+   - **Region**
+   - **Name**
+   - **Pricing tier** `F0` for testing or a paid tier for production
+6. Select **Review + create**.
+7. After deployment completes, select **Go to resource**.
+8. Open **Keys and Endpoint** from the left panel.
+9. Copy the **Endpoint** and one of the **Keys** into the app UI.
 
-1. Open the **Azure Portal**
-2. Click **Create a resource**
-3. Search for **Document Intelligence**
-4. Create the resource
-5. Choose:
-   - Subscription
-   - Resource group
-   - Region
-   - Pricing tier
-6. After deployment, open the resource
-7. Go to **Keys and Endpoint**
-8. Copy:
-   - the **Endpoint**
-   - one of the **Keys**
-9. Paste them into the web application UI
+The application expects exactly the same endpoint and key values shown in the Azure Portal.
 
-The values entered in the UI must match the Azure Portal resource details.
+## How The App Maps To Azure
 
+The web app uses the Azure SDK for Python:
 
-## How It Works
+- `DocumentIntelligenceClient(endpoint, credential)`
+- `begin_analyze_document(model_id="prebuilt-invoice", body=file_stream)`
 
-1. The user opens the web application
-2. The user enters the Azure Endpoint and API Key
-3. The user uploads one or more invoice files
-4. The app sends the files to Azure Document Intelligence
-5. Azure analyzes the invoice using the `prebuilt-invoice` model
-6. The extracted data is displayed in the browser
-7. The user reviews the results for accuracy and completeness
+This means:
 
+- the endpoint you enter in the UI is the Azure resource endpoint from the portal
+- the API key you enter in the UI is the Document Intelligence key from the portal
+- the uploaded file is sent to Azure for invoice analysis
+- the response is parsed and displayed in the browser
 
+## UI Features
 
-## Tech Stack
+The front end includes:
 
-- **Frontend:** HTML, CSS, JavaScript
-- **Backend:** Python Flask
-- **Cloud AI Service:** Azure AI Document Intelligence
-- **UI Design:** Responsive animated interface with modern styling
+- animated hero section
+- glassmorphism-style panels
+- drag-and-drop invoice upload area
+- support for multiple files
+- live progress bar
+- result cards with confidence bars
+- summary metrics and validation indicators
 
----
+## Extracted Output
+
+For each uploaded invoice, the app displays:
+
+- invoice number
+- vendor name
+- invoice date
+- tax amount
+- total payable amount
+- field-level confidence
+- completeness score
+- processing duration
+
+The app also calculates a simple efficiency score using:
+
+- detected field completeness
+- average field confidence
+
+## Supported File Types
+
+The UI and backend currently support:
+
+- `.pdf`
+- `.png`
+- `.jpg`
+- `.jpeg`
+- `.tif`
+- `.tiff`
+- `.bmp`
 
 ## Project Structure
 
 ```text
 pblproject1/
-├── app.py
-├── requirements.txt
-├── README.md
-├── templates/
-│   └── index.html
-└── static/
-    ├── style.css
-    └── app.js
+  app.py
+  requirements.txt
+  README.md
+  templates/
+    index.html
+  static/
+    style.css
+    app.js
 ```
 
----
+## Running The Project
 
-## Supported File Types
+1. Open a terminal in the repository root.
+2. Install dependencies:
 
-- PDF
-- JPG
-- JPEG
-- PNG
-- TIFF
-- BMP
+```bash
+venv/bin/pip install -r pblproject1/requirements.txt
+```
 
+3. Start the Flask app:
 
+```bash
+venv/bin/python pblproject1/app.py
+```
 
-## Usage
+4. Open the URL shown in the terminal, usually:
 
-1. Open the web app
-2. Enter your Azure **Endpoint**
-3. Enter your Azure **API Key**
-4. Upload multiple invoice files
-5. Click **Analyze Documents**
-6. Review extracted invoice details and validation results
+```text
+http://127.0.0.1:5000
+```
 
+## Using The App
 
+1. Paste your **Azure Endpoint**.
+2. Paste your **API Key**.
+3. Upload one or more invoice files.
+4. Click **Analyze Documents**.
+5. Review the extracted values and validation summary.
 
-## Output
+## Validation Workflow
 
-For each invoice, the app displays:
+The app is designed for enterprise-style invoice review:
 
-- Invoice Number
-- Vendor Name
-- Invoice Date
-- Tax Amount
-- Total Payable Amount
-- Confidence score
-- Completeness score
-- Processing time
+- upload multiple invoice formats
+- compare extracted fields across documents
+- detect missing or low-confidence values
+- review results manually when the UI marks a document as needing attention
 
-The dashboard also provides summary metrics for multiple uploaded invoices.
+## Accuracy Notes
 
+The extraction quality depends on:
 
+- image clarity
+- PDF quality
+- font size and layout
+- whether the invoice contains the expected field names
 
-## Validation and Accuracy
+Best results usually come from:
 
-The app is built to help evaluate invoice extraction accuracy for enterprise financial operations.
+- clean PDF invoices
+- high-resolution scans
+- invoices where vendor and total fields are clearly visible
 
-Accuracy depends on:
+## Azure Documentation References
 
-- invoice scan quality
-- PDF clarity
-- layout consistency
-- visibility of printed fields
-- correct Azure endpoint and key configuration
+- [Create a Document Intelligence resource](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/how-to-guides/create-document-intelligence-resource?view=doc-intel-4.0.0)
+- [Invoice model documentation](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/invoice?view=doc-intel-3.1.0)
+- [Use Document Intelligence client library or REST API](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/how-to-guides/use-sdk-rest-api?view=doc-intel-4.0.0)
 
-Best results are usually obtained with:
+## Notes For Submission
 
-- high-quality PDF invoices
-- clean scanned images
-- invoices with structured layouts
-- documents where invoice fields are clearly visible
+If you are presenting this as a project, describe it as:
 
-
-
-## Azure Portal Representation
-
-This project represents a real-world Azure AI workflow where:
-
-- the AI service is provisioned in the Azure Portal
-- keys and endpoint are secured in the portal
-- the front end accepts those values from the user
-- invoice files are sent to Azure for cloud-based analysis
-- results are returned for enterprise review
-
-This makes the solution suitable for:
-
-- finance departments
-- accounts payable automation
-- document intelligence workflows
-- invoice extraction and validation systems
-
-
-
-## Future Improvements
-
-- CSV/Excel export of extracted results
-- Invoice preview panel
-- Store analyzed invoices in a database
-- Authentication for secure enterprise access
-- Dashboard charts and analytics
-- OCR-based document history
-- Deployment to Azure App Service
-
-
-
+> A web-based invoice intelligence solution built on Azure Document Intelligence that securely accepts Azure credentials in the UI, processes multiple invoice files, extracts key AP fields, and presents validation-ready output for enterprise finance workflows.
 
